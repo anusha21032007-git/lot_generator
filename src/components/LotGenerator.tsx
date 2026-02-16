@@ -107,10 +107,10 @@ const LotGenerator = () => {
         <div className="flex gap-2 mb-8">
           <Input
             type="number"
-            placeholder="5"
+            placeholder="Enter total numbers (e.g. 5)"
             value={totalNumbers}
             onChange={(e) => setTotalNumbers(e.target.value)}
-            className="bg-[#121620] border-[#2D3748] text-white h-11 placeholder:text-gray-700 focus-visible:ring-[#00F2FF]"
+            className="bg-[#242C3D] border-[#3D4A61] text-white h-11 placeholder:text-gray-400 focus-visible:ring-[#00F2FF] focus:border-[#00F2FF]"
           />
           <Button 
             onClick={handleSetRange}
