@@ -15,6 +15,7 @@ const LotGenerator = () => {
   const [isShuffling, setIsShuffling] = useState(false);
   
   const shuffleInterval = useRef<NodeJS.Timeout | null>(null);
+  const currentYear = new Date().getFullYear();
 
   const handleSetRange = () => {
     const num = parseInt(totalNumbers);
@@ -48,7 +49,6 @@ const LotGenerator = () => {
 
     if (isShuffling) return;
 
-    // Check if any numbers are left
     const finalNum = getRandomNumber(maxRange, excludedList);
     if (finalNum === 0) {
       showError("All numbers have been excluded!");
@@ -68,7 +68,6 @@ const LotGenerator = () => {
         if (shuffleInterval.current) clearInterval(shuffleInterval.current);
         
         setCurrentNumber(finalNum);
-        // Automatically add to excluded list
         setExcludedList(prev => [...prev, finalNum]);
         setIsShuffling(false);
       }
@@ -144,7 +143,7 @@ const LotGenerator = () => {
           </Button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 mb-6">
           <h3 className="text-white font-bold text-sm">Excluded Numbers:</h3>
           <div className="flex flex-wrap gap-2">
             {excludedList.map((num) => (
@@ -165,6 +164,12 @@ const LotGenerator = () => {
               <span className="text-gray-600 text-sm italic">None</span>
             )}
           </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#2D3748]/30 text-center">
+          <p className="text-gray-600 text-xs">
+            © {currentYear} Anusha N. All rights reserved.
+          </p>
         </div>
       </Card>
     </div>
