@@ -7,13 +7,13 @@ const Index = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen bg-[#0F1219] text-white flex flex-col items-center justify-between p-4 md:p-8 font-sans">
-      <div className="flex-1 flex items-center justify-center w-full py-12">
+    <div className="h-screen bg-[#0F1219] text-white flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div className="w-full max-w-2xl">
         <LotGenerator />
       </div>
       
-      <footer className="w-full py-8 text-center">
-        <p className="text-gray-600 text-xs font-bold tracking-widest uppercase">
+      <footer className="absolute bottom-8 w-full text-center">
+        <p className="text-gray-600 text-sm">
           © {currentYear} Anusha N. All rights reserved.
         </p>
       </footer>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Zap, RotateCcw, Play } from 'lucide-react';
+import { Zap, X } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -9,39 +9,23 @@ import { showSuccess, showError } from "@/utils/toast";
 
 const LotGenerator = () => {
   const [totalNumbers, setTotalNumbers] = useState<string>("");
-  const [excludedInput, setExcludedInput] = useState<string>("");
   const [maxRange, setMaxRange] = useState<number | null>(null);
   const [excludedList, setExcludedList] = useState<number[]>([]);
   const [currentNumber, setCurrentNumber] = useState<number | string>("?");
   const [isShuffling, setIsShuffling] = useState(false);
-  const [history, setHistory] = useState<number[]>([]);
   
   const shuffleInterval = useRef<NodeJS.Timeout | null>(null);
 
   const handleSetRange = () => {
     const num = parseInt(totalNumbers);
     if (isNaN(num) || num <= 0) {
-      showError("Please enter a valid positive number for total tasks");
+      showError("Please enter a valid number");
       return;
     }
-
-    // Parse excluded numbers
-    const excluded = excludedInput
-      .split(',')
-      .map(s => parseInt(s.trim()))
-      .filter(n => !isNaN(n));
-
-    // Check if all numbers are excluded
-    if (excluded.length >= num) {
-      showError("You cannot exclude all available numbers");
-      return;
-    }
-
     setMaxRange(num);
-    setExcludedList(excluded);
+    setExcludedList([]);
     setCurrentNumber("?");
-    setHistory([]);
-    showSuccess(`Ready to shuffle 1 - ${num} (Excluding: ${excluded.join(', ') || 'None'})`);
+    showSuccess(`Range set to 1 - ${num}`);
   };
 
   const getRandomNumber = (max: number, excluded: number[]): number => {
@@ -64,12 +48,18 @@ const LotGenerator = () => {
 
     if (isShuffling) return;
 
+    // Check if any numbers are left
+    const finalNum = getRandomNumber(maxRange, excludedList);
+    if (finalNum === 0) {
+      showError("All numbers have been excluded!");
+      return;
+    }
+
     setIsShuffling(true);
     let count = 0;
-    const duration = 25; // Number of cycles for animation
+    const duration = 15;
     
     shuffleInterval.current = setInterval(() => {
-      // During animation, we just show random numbers from the range for effect
       const randomNum = Math.floor(Math.random() * maxRange) + 1;
       setCurrentNumber(randomNum);
       count++;
@@ -77,31 +67,25 @@ const LotGenerator = () => {
       if (count >= duration) {
         if (shuffleInterval.current) clearInterval(shuffleInterval.current);
         
-        // Pick the actual final number using the logic (excluding numbers)
-        const finalNum = getRandomNumber(maxRange, excludedList);
-        
-        if (finalNum === 0) {
-          showError("No numbers available to pick");
-          setCurrentNumber("?");
-        } else {
-          setCurrentNumber(finalNum);
-          // Add to history in order of generation (newest first)
-          setHistory(prev => [finalNum, ...prev].slice(0, 12));
-        }
+        setCurrentNumber(finalNum);
+        // Automatically add to excluded list
+        setExcludedList(prev => [...prev, finalNum]);
         setIsShuffling(false);
       }
-    }, 40);
+    }, 60);
   };
 
   const handleReset = () => {
     setTotalNumbers("");
-    setExcludedInput("");
     setMaxRange(null);
     setExcludedList([]);
     setCurrentNumber("?");
-    setHistory([]);
     if (shuffleInterval.current) clearInterval(shuffleInterval.current);
     setIsShuffling(false);
+  };
+
+  const removeExcluded = (num: number) => {
+    setExcludedList(prev => prev.filter(n => n !== num));
   };
 
   useEffect(() => {
@@ -111,94 +95,78 @@ const LotGenerator = () => {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center w-full max-w-md mx-auto px-4">
-      <Card className="w-full bg-[#1A1F2C] border-[#2D3748] p-6 md:p-8 shadow-2xl rounded-2xl">
-        <div className="flex flex-col items-center gap-2 mb-8">
-          <div className="flex items-center gap-3 text-[#00F2FF]">
-            <Zap className="w-10 h-10 fill-current" />
-            <h1 className="text-4xl font-black tracking-tighter text-white italic">HACK-A-LOT</h1>
+    <div className="flex flex-col items-center justify-center w-full max-w-lg mx-auto px-4">
+      <Card className="w-full bg-[#1A1F2C] border-[#2D3748] p-8 shadow-2xl rounded-xl">
+        <div className="flex flex-col items-center gap-2 mb-6">
+          <div className="flex items-center gap-2 text-[#00F2FF]">
+            <Zap className="w-8 h-8 fill-current" />
+            <h1 className="text-3xl font-bold tracking-tight text-white">Hack-a-Lot</h1>
           </div>
-          <p className="text-gray-400 text-sm font-medium">Enter the total number of tasks to start shuffling.</p>
+          <p className="text-gray-400 text-sm">Enter the total number of tasks to start shuffling.</p>
         </div>
 
-        <div className="space-y-4 mb-8">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Total Numbers</label>
-            <Input
-              type="number"
-              placeholder="e.g. 50"
-              value={totalNumbers}
-              onChange={(e) => setTotalNumbers(e.target.value)}
-              className="bg-[#121620] border-[#2D3748] text-white h-12 placeholder:text-gray-700 focus-visible:ring-[#00F2FF] rounded-xl"
-            />
-          </div>
-          
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Excluded Numbers (comma separated)</label>
-            <Input
-              type="text"
-              placeholder="e.g. 5, 12, 24"
-              value={excludedInput}
-              onChange={(e) => setExcludedInput(e.target.value)}
-              className="bg-[#121620] border-[#2D3748] text-white h-12 placeholder:text-gray-700 focus-visible:ring-[#00F2FF] rounded-xl"
-            />
-          </div>
-
+        <div className="flex gap-2 mb-8">
+          <Input
+            type="number"
+            placeholder="5"
+            value={totalNumbers}
+            onChange={(e) => setTotalNumbers(e.target.value)}
+            className="bg-[#121620] border-[#2D3748] text-white h-11 placeholder:text-gray-700 focus-visible:ring-[#00F2FF]"
+          />
           <Button 
             onClick={handleSetRange}
-            className="w-full bg-[#00F2FF] hover:bg-[#00D8E6] text-[#1A1F2C] font-black h-12 rounded-xl transition-all active:scale-[0.98]"
+            className="bg-[#00F2FF] hover:bg-[#00D8E6] text-[#1A1F2C] font-bold h-11 px-6"
           >
-            SET CONFIGURATION
+            Set
           </Button>
         </div>
 
-        <div className="relative flex items-center justify-center w-full aspect-square max-w-[220px] mx-auto mb-8 bg-[#242C3D] rounded-3xl border-4 border-[#2D3748] shadow-[inset_0_0_20px_rgba(0,0,0,0.4)]">
-          <span className={`text-8xl font-black ${currentNumber === '?' ? 'text-[#00F2FF]/30' : 'text-white'} transition-all duration-75`}>
+        <div className="relative flex items-center justify-center w-full aspect-square max-w-[260px] mx-auto mb-8 bg-[#242C3D] rounded-xl border border-[#2D3748]">
+          <span className="text-[120px] font-bold text-[#00F2FF]">
             {currentNumber}
           </span>
-          {isShuffling && (
-            <div className="absolute inset-0 rounded-3xl border-4 border-[#00F2FF] animate-pulse opacity-50" />
-          )}
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-3 justify-center mb-8">
           <Button
             onClick={startShuffling}
             disabled={isShuffling || !maxRange}
-            className="flex-1 bg-[#00F2FF] hover:bg-[#00D8E6] text-[#1A1F2C] font-black h-14 text-lg rounded-xl disabled:opacity-30 transition-all active:scale-[0.98]"
+            className="bg-[#00F2FF] hover:bg-[#00D8E6] text-[#1A1F2C] font-bold h-11 px-8 rounded-md disabled:opacity-50"
           >
-            <Play className="w-5 h-5 mr-2 fill-current" />
-            {isShuffling ? "SHUFFLING..." : "START SHUFFLE"}
+            Start shuffling
           </Button>
           <Button
             onClick={handleReset}
             variant="outline"
-            className="bg-[#242C3D] border-[#2D3748] text-gray-300 hover:bg-[#2D3748] hover:text-white h-14 px-6 rounded-xl transition-all"
+            className="bg-[#242C3D] border-[#2D3748] text-gray-300 hover:bg-[#2D3748] hover:text-white h-11 px-8 rounded-md"
           >
-            <RotateCcw className="w-6 h-6" />
+            Reset
           </Button>
         </div>
-      </Card>
 
-      {history.length > 0 && (
-        <div className="mt-10 w-full">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#2D3748]" />
-            <h3 className="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em]">Recent Results</h3>
-            <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#2D3748]" />
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            {history.map((num, i) => (
+        <div className="space-y-3">
+          <h3 className="text-white font-bold text-sm">Excluded Numbers:</h3>
+          <div className="flex flex-wrap gap-2">
+            {excludedList.map((num) => (
               <div 
-                key={i} 
-                className="w-12 h-12 flex items-center justify-center bg-[#1A1F2C] border-2 border-[#2D3748] rounded-2xl text-[#00F2FF] text-lg font-black shadow-lg animate-in fade-in zoom-in duration-300"
+                key={num} 
+                className="flex items-center gap-1.5 bg-[#242C3D] border border-[#00F2FF]/30 px-3 py-1 rounded-full text-[#00F2FF] text-sm font-bold"
               >
                 {num}
+                <button 
+                  onClick={() => removeExcluded(num)}
+                  className="hover:text-white transition-colors"
+                >
+                  <X className="w-3 h-3" />
+                </button>
               </div>
             ))}
+            {excludedList.length === 0 && (
+              <span className="text-gray-600 text-sm italic">None</span>
+            )}
           </div>
         </div>
-      )}
+      </Card>
     </div>
   );
 };
