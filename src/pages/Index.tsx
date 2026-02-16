@@ -1,17 +1,24 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+"use client";
 
+import React from 'react';
+import LotGenerator from '@/components/LotGenerator';
 import { MadeWithDyad } from "@/components/made-with-dyad";
 
 const Index = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">
-          Start building your amazing project here!
-        </p>
+    <div className="min-h-screen bg-[#0F1219] text-white flex flex-col items-center justify-between p-4 md:p-8">
+      <div className="flex-1 flex items-center justify-center w-full">
+        <LotGenerator />
       </div>
-      <MadeWithDyad />
+      
+      <footer className="mt-12 text-center space-y-4">
+        <p className="text-gray-500 text-sm">
+          © {currentYear} Anusha N. All rights reserved.
+        </p>
+        <MadeWithDyad />
+      </footer>
     </div>
   );
 };
